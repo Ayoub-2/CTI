@@ -181,6 +181,29 @@
 
 ---
 
+### Phase 11: v1.1.0 - Enterprise Intelligence
+**Add to Phase 10:**
+- OpenSearch k-NN Plugin
+
+**System Resources:**
+- RAM: 32GB+ (Required for Vector Search)
+- Storage: 250GB+ SSD
+- CPU: 8+ Cores
+
+---
+
+### Phase 12: v1.2.0 - Big Data & Scale
+**Add to Phase 11:**
+- Redis Streams (Firehose)
+- Bloom Filters (Redis Stack)
+
+**System Resources:**
+- RAM: 32GB+
+- Storage: 500GB+ SSD
+- CPU: 12+ Cores
+
+---
+
 ## Complete Dependency Matrix
 
 ### Core Runtime Stack

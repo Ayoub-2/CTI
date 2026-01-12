@@ -4,7 +4,13 @@
 
 ### What Changed
 
-#### 1. Dependencies Reduced by 70%
+#### 1. Architecture Upgrades
+**New Services:**
+- **Nginx Reverse Proxy**: SSL termination, rate limiting, and security headers.
+- **Automated Backup Service**: Scheduled daily backups for PostgreSQL, Neo4j, and OpenSearch.
+- **Gunicorn Process Manager**: Robust worker management for the API.
+
+#### 2. Dependencies Reduced by 70%
 **Before:** 48 packages  
 **After:** 30 packages (production) + 13 packages (dev-only)
 
@@ -106,64 +112,9 @@ CPU: 8+ cores recommended
 
 ---
 
-### Option 2: Kubernetes (Enterprise/Scale)
 
-#### Prerequisites
-```bash
-# Install kubectl
-curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/windows/amd64/kubectl.exe"
 
-# Or on Linux/Mac
-curl -LO https://dl.k8s.io/release/stable/bin/linux/amd64/kubectl
-
-# Install Helm (optional, for easier management)
-curl https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
-```
-
-#### Deployment Steps
-
-```bash
-# 1. Create namespace
-kubectl create namespace cti-platform
-
-# 2. Create secrets
-kubectl create secret generic cti-secrets \
-  --from-literal=SECRET_KEY=$(openssl rand -hex 32) \
-  --from-literal=API_KEY=$(openssl rand -hex 32) \
-  --from-literal=DB_PASSWORD=secure-password \
-  -n cti-platform
-
-# 3. Deploy
-kubectl apply -f k8s-deployment.yaml
-
-# 4. Verify deployment
-kubectl get pods -n cti-platform
-kubectl get svc -n cti-platform
-
-# 5. View logs
-kubectl logs -f deployment/cti-api -n cti-platform
-
-# 6. Scale
-kubectl scale deployment cti-api --replicas=5 -n cti-platform
-
-# 7. Upgrade
-kubectl set image deployment/cti-api \
-  api=cti-api:1.1.0 \
-  -n cti-platform
-```
-
-#### Auto-Scaling Configuration
-```yaml
-Metrics:
-  - CPU: Target 70% utilization
-  - Memory: Target 80% utilization
-Min Replicas: 2
-Max Replicas: 10
-```
-
----
-
-### Option 3: Docker Swarm (Medium Scale)
+### Option 2: Docker Swarm (Medium Scale)
 
 ```bash
 # Initialize swarm

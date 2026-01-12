@@ -236,14 +236,35 @@ Each release is documented in a separate file:
 
 ---
 
-## Future Roadmap (Post v1.0.0)
 
-- **v1.1.0:** Community feedback integration
-- **v1.2.0:** Additional feed sources
+---
+
+## Phase 11: Enterprise Intelligence (v1.1.0)
+**Focus:** Vector Search & Semantic Analytics  
+**Timeline:** Week 21-22  
+**Key Deliverables:**
+- [ ] OpenSearch k-NN Integration
+- [ ] Comparison/Similarity API ("Find Related Threats")
+- [ ] Automated Anomaly Detection Rules
+- [ ] Semantic Search (Transformers)
+
+## Phase 12: Big Data & Scale (v1.2.0)
+**Focus:** Distributed Ingestion & Partitioning  
+**Timeline:** Week 23-24  
+**Key Deliverables:**
+- [ ] PostgreSQL Table Partitioning (pg_partman)
+- [ ] Redis Streams based Firehose Ingestion
+- [ ] Rust-backed Pydantic Validation (Performance)
+- [ ] Smart Caching Application (Bloom Filters)
+
+---
+
+## Future Roadmap (Post v1.2.0)
+
 - **v1.3.0:** Performance optimizations
-- **v2.0.0:** Kubernetes support
-- **v2.1.0:** Multi-tenant support
-- **v3.0.0:** Distributed deployment
+- **v2.0.0:** Multi-tenant support
+- **v2.1.0:** Distributed deployment
+
 
 ---
 
