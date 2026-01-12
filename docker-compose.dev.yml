@@ -1,0 +1,177 @@
+version: '3.8'
+
+services:
+  # PostgreSQL - Relational Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: cti-postgres
+    environment:
+      POSTGRES_DB: cti_db
+      POSTGRES_USER: cti_user
+      POSTGRES_PASSWORD: cti_password_dev
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-db.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cti_user -d cti_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - cti-network
+    restart: unless-stopped
+
+  # Redis - Cache & Task Queue
+  redis:
+    image: redis:7-alpine
+    container_name: cti-redis
+    command: redis-server --appendonly yes --appendfsync everysec
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - cti-network
+    restart: unless-stopped
+
+  # OpenSearch - Full-Text Search & Analytics
+  opensearch:
+    image: opensearchproject/opensearch:2.11.0
+    container_name: cti-opensearch
+    environment:
+      OPENSEARCH_JAVA_OPTS: "-Xms512m -Xmx512m"
+      DISABLE_SECURITY_PLUGIN: "true"
+      cluster.name: cti-cluster
+      node.name: cti-node1
+      discovery.type: single-node
+    ports:
+      - "9200:9200"
+      - "9600:9600"
+    volumes:
+      - opensearch_data:/usr/share/opensearch/data
+      - opensearch_logs:/usr/share/opensearch/logs
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s http://localhost:9200 | grep -q 'tagline'"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - cti-network
+    restart: unless-stopped
+
+  # Neo4j - Graph Database
+  neo4j:
+    image: neo4j:5.14
+    container_name: cti-neo4j
+    environment:
+      NEO4J_AUTH: none
+      NEO4J_PLUGINS: '["apoc"]'
+      NEO4JLABS_PLUGINS: '["apoc"]'
+      NEO4J_dbms_security_procedures_unrestricted: apoc.*
+      NEO4J_dbms_memory_heap_initial__size: 512m
+      NEO4J_dbms_memory_heap_max__size: 1024m
+    ports:
+      - "7474:7474"  # Browser
+      - "7687:7687"  # Bolt Protocol
+    volumes:
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+    healthcheck:
+      test: ["CMD-SHELL", "wget --quiet --tries=1 --spider http://localhost:7474 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      - cti-network
+    restart: unless-stopped
+
+  # OpenCTI - Visualization UI (Optional, Phase 7+)
+  # Uncomment after Phase 7
+  # opencti:
+  #   image: opencti/opencti-docker:latest
+  #   container_name: cti-opencti
+  #   environment:
+  #     OPENCTI_ADMIN_EMAIL: admin@cti.local
+  #     OPENCTI_ADMIN_PASSWORD: cti_password_dev
+  #     OPENCTI_ADMIN_TOKEN: admin_token_dev
+  #     OPENCTI_BASE_URL: http://localhost:3000
+  #     OPENCTI_REDIS_URL: redis://redis:6379
+  #     OPENCTI_DATABASE_URI: postgresql://cti_user:cti_password_dev@postgres:5432/cti_db
+  #   ports:
+  #     - "3000:3000"
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  #     redis:
+  #       condition: service_healthy
+  #   networks:
+  #     - cti-network
+  #   restart: unless-stopped
+
+  # Grafana - Dashboards (Optional, Phase 7+)
+  # Uncomment after Phase 8
+  # grafana:
+  #   image: grafana/grafana:latest
+  #   container_name: cti-grafana
+  #   environment:
+  #     GF_SECURITY_ADMIN_PASSWORD: cti_password_dev
+  #     GF_USERS_ALLOW_SIGN_UP: "false"
+  #   ports:
+  #     - "3001:3000"
+  #   volumes:
+  #     - grafana_data:/var/lib/grafana
+  #   networks:
+  #     - cti-network
+  #   restart: unless-stopped
+
+  # Prometheus - Metrics (Optional, Phase 8+)
+  # Uncomment after Phase 8
+  # prometheus:
+  #   image: prom/prometheus:latest
+  #   container_name: cti-prometheus
+  #   ports:
+  #     - "9090:9090"
+  #   volumes:
+  #     - ./prometheus.yml:/etc/prometheus/prometheus.yml
+  #     - prometheus_data:/prometheus
+  #   command:
+  #     - '--config.file=/etc/prometheus/prometheus.yml'
+  #     - '--storage.tsdb.path=/prometheus'
+  #     - '--storage.tsdb.retention.time=30d'
+  #   networks:
+  #     - cti-network
+  #   restart: unless-stopped
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  opensearch_data:
+    driver: local
+  opensearch_logs:
+    driver: local
+  neo4j_data:
+    driver: local
+  neo4j_logs:
+    driver: local
+  grafana_data:
+    driver: local
+  prometheus_data:
+    driver: local
+
+networks:
+  cti-network:
+    driver: bridge

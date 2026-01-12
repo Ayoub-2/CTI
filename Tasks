@@ -1,0 +1,321 @@
+# Open-Source Cyber Threat Intelligence (CTI) Dashboard
+
+## 1. Project Objective
+
+Build a **100% free and open-source Cyber Threat Intelligence (CTI) platform** that continuously collects, normalizes, correlates, and visualizes cyber threat data from global OSINT sources.
+
+The platform must be:
+- Fully self-hosted
+- Reproducible via containers
+- API-first
+- Vendor-neutral
+- Designed for automation and agentic execution
+
+Target users:
+- SOC analysts
+- Threat hunters
+- Pentesters / purple teams
+- Cyber threat researchers
+
+---
+
+## 2. Core Capabilities
+
+- Automated ingestion of OSINT threat feeds
+- Normalization using **STIX 2.1**
+- IOC lifecycle management (confidence, decay, TTL)
+- CVE and KEV monitoring
+- Malware and ransomware intelligence
+- Threat actor and campaign correlation
+- Relationship graph analysis
+- Searchable, real-time dashboards
+- Extensible ingestion architecture
+
+---
+
+## 3. High-Level Architecture
+
+OSINT Feeds  
+→ Ingestion Agents  
+→ STIX 2.1 Normalization  
+→ Storage Layer  
+→ CTI Core API  
+→ Dashboards
+
+Storage Layer:
+- PostgreSQL (structured CTI data)
+- OpenSearch (IOCs and fast search)
+- Neo4j (relationships and graphs)
+
+---
+
+## 4. Technology Stack (Open-Source Only)
+
+### Ingestion & Processing
+- Python 3.11+
+- FastAPI
+- Celery
+- Redis
+- APScheduler
+
+### CTI Standards & Tooling
+- STIX 2.1
+- OpenCTI
+- MISP
+- pycti
+- pymisp
+- stix2
+
+### Storage
+- PostgreSQL
+- OpenSearch
+- Neo4j
+
+### Visualization
+- OpenCTI UI
+- Grafana
+- Optional custom frontend (React + D3.js)
+
+### Deployment
+- Docker
+- Docker Compose
+- GitHub Actions (CI)
+
+---
+
+## 5. Threat Intelligence Sources
+
+### IOC and Malware Feeds
+- abuse.ch (URLhaus, MalwareBazaar, Feodo Tracker)
+- ThreatFox
+- OpenPhish
+- PhishTank
+- Spamhaus DROP / EDROP
+- AlienVault OTX (free tier)
+
+### Vulnerability Intelligence
+- NVD JSON feeds
+- CISA Known Exploited Vulnerabilities (KEV)
+- Exploit-DB
+- Packet Storm
+
+### Ransomware and Actors
+- ransomware.live (GitHub dataset)
+- MalwareBazaar
+- Public threat reports (parsed when possible)
+
+### Enrichment
+- MaxMind GeoLite2
+- ASN / WHOIS (RIPE, ARIN)
+- VirusTotal (free API, rate-limited)
+
+---
+
+## 6. Data Normalization Standard
+
+All ingested data **must be converted to STIX 2.1** before storage.
+
+Required STIX object types:
+- indicator
+- malware
+- threat-actor
+- campaign
+- vulnerability
+- relationship
+- sighting
+
+Normalization rules:
+- No raw feed data stored without normalization
+- Preserve source attribution
+- Timestamp all objects
+- Explicit confidence score required
+- Deduplicate objects across feeds
+
+---
+
+## 7. Ingestion Agent Design
+
+Each ingestion agent:
+- Pulls data from exactly one source
+- Validates schema and data integrity
+- Converts data into STIX 2.1
+- Assigns source confidence
+- Sends normalized data to CTI Core API
+
+Agent payload contract:
+- source
+- data_type (ioc, cve, malware, actor)
+- stix_object
+- confidence (0–100)
+- first_seen timestamp
+- last_seen timestamp
+
+Agents must be stateless and idempotent.
+
+---
+
+## 8. IOC Scoring and Decay Logic
+
+### Confidence Scoring
+
+- 40% source reliability
+- 30% number of independent sources
+- 30% recency
+
+### Decay Rules
+- Indicators lose confidence over time if not re-seen
+- Expired IOCs are hidden but never deleted
+- Decay thresholds configurable per indicator type
+- Reactivation resets decay timer
+
+---
+
+## 9. Storage Model
+
+### PostgreSQL
+- Threat actors
+- Campaigns
+- Malware metadata
+- CVEs
+- Source metadata
+- Confidence scores
+
+### OpenSearch
+- IP addresses
+- Domains
+- URLs
+- File hashes
+- Full-text intelligence search
+
+### Neo4j
+- Actor → Malware
+- Malware → Infrastructure
+- Actor → Campaign
+- Campaign → Target sector
+- CVE → Exploit → Malware
+
+---
+
+## 10. Dashboards
+
+### Threat Overview
+- Active campaigns (last 7 / 30 days)
+- Trending malware families
+- Ransomware activity
+
+### IOC Intelligence
+- New indicators per day
+- Indicator type distribution
+- Confidence levels
+- Indicators nearing expiration
+
+### Vulnerability Intelligence
+- Newly published CVEs
+- KEV-listed CVEs
+- Exploit availability status
+
+### Geographic and Targeting Intelligence
+- Affected regions
+- Industry targeting
+- Infrastructure distribution
+
+---
+
+## 11. CTI Core API Design
+
+API characteristics:
+- REST
+- JSON
+- STIX-compatible payloads
+
+Core endpoints:
+- /indicators
+- /malware
+- /actors
+- /campaigns
+- /vulnerabilities
+- /relationships
+- /search
+
+Requirements:
+- API key authentication
+- Rate limiting
+- Input validation
+- Audit logging
+
+---
+
+## 12. Automation Requirements
+
+- Scheduled ingestion for all feeds
+- Automatic enrichment
+- Continuous correlation
+- Health checks for all services
+- Centralized logging
+- Metrics exported to Grafana
+
+---
+
+## 13. Deployment Model
+
+Deployment via Docker Compose.
+
+Services:
+- OpenCTI
+- MISP
+- PostgreSQL
+- OpenSearch
+- Neo4j
+- Redis
+- Grafana
+- CTI Core API
+- Ingestion Agents
+
+Startup:
+- docker compose up -d
+
+---
+
+## 14. Security Requirements
+
+- No hardcoded credentials
+- Secrets via environment variables
+- Mandatory authentication for APIs
+- Strict input validation
+- Rate limits on external endpoints
+- Network isolation between services
+
+---
+
+## 15. Success Criteria
+
+The platform is complete when:
+- Threat data appears within minutes of publication
+- Indicators are correlated across multiple feeds
+- Dashboards update automatically
+- No paid services are required
+- Platform runs offline except for feed access
+
+---
+
+## 16. Optional Future Extensions
+
+- ATT&CK technique mapping
+- LLM-based threat report summarization
+- Trend analysis and prediction
+- SIEM / SOAR integrations
+- Purple-team and red-team exports
+
+---
+
+## 17. Licensing
+
+- Code: Apache License 2.0
+- Data: Respect original feed licenses
+
+---
+
+## 18. Final Constraint
+
+**Everything must remain free and open-source, and use microservices(Dockers)**  
+No proprietary dependencies are allowed for core functionality.
